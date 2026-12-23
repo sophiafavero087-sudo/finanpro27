@@ -1,35 +1,16 @@
-# FinanPro — versão inicial
+# FinanPro 2.0
 
-Aplicativo financeiro demonstrativo em HTML, CSS e JavaScript puro.
+Versão inicial atualizada do FinanPro, com visual responsivo preto e dourado.
 
-## Como publicar gratuitamente no GitHub Pages
+## Arquivos
+- `index.html`: estrutura e telas.
+- `styles.css`: identidade visual e layout responsivo.
+- `app.js`: funcionalidades do navegador.
 
-1. Entre no GitHub e abra o repositório que deseja usar.
-2. Envie os arquivos `index.html`, `styles.css`, `app.js` e `README.md` para a raiz do repositório.
-3. No repositório, abra **Settings → Pages**.
-4. Em **Build and deployment**, escolha **Deploy from a branch**.
-5. Selecione a branch `main` e a pasta `/ (root)`, depois clique em **Save**.
-6. Aguarde o GitHub publicar o site e abra o endereço exibido na página Pages.
+## Publicação no GitHub Pages
+No repositório, abra Settings > Pages. Em Build and deployment, selecione Deploy from a branch, branch `main` e pasta `/ (root)`. Salve.
 
-## O que esta versão já faz
+## Importante sobre dados e segurança
+Esta versão é um protótipo pessoal: receitas, despesas, metas, viagens e nome são armazenados no `localStorage` do navegador usado. Não há login real, sincronização entre dispositivos nem separação segura entre clientes. Não insira senhas bancárias, números completos de cartão, CVV ou dados sensíveis. Antes de vender assinaturas ou receber clientes, implemente autenticação, banco de dados com regras de acesso por usuário, backups, política de privacidade e revisão de segurança.
 
-- Painel com saldo, receitas e despesas recalculados imediatamente.
-- Cadastro de receitas e despesas com categorias e emojis.
-- Histórico de movimentações e exclusão de lançamentos.
-- Calculadora financeira.
-- Cadastro de orçamento de viagens.
-- Cofrinhos com metas e depósitos.
-- Área de conscientização para proteger o dinheiro.
-- Tela de consulta tributária sem inventar alíquotas.
-
-## Limitações importantes desta versão
-
-- Os dados ficam no `localStorage` do navegador/aparelho. Não há login real nem sincronização entre aparelhos.
-- Limpar os dados do navegador pode apagar os lançamentos. Faça cópias de segurança.
-- A área tributária ainda não consulta a tabela IBPT. Para isso será necessária uma integração autorizada com tabela vigente e classificação fiscal correta.
-- Esta versão não deve ser usada ainda como serviço financeiro comercial com contas de clientes.
-- Antes de vender o serviço, será necessário implementar autenticação, banco de dados com isolamento por usuário, regras de segurança, backups, política de privacidade e revisão de conformidade.
-
-## Privacidade
-
-Não informe senhas bancárias, dados completos de cartão, códigos de segurança ou credenciais de banco neste aplicativo.
+A área De Olho no Imposto é informativa e não calcula tributos: a integração com base IBPT atualizada ainda não foi implementada. Não use estimativas inventadas como valor efetivo de nota fiscal.

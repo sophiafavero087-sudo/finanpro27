@@ -1,37 +1,87 @@
-const STORAGE_KEY = "finanpro-v1";
-const today = new Date().toISOString().slice(0,10);
-let state = loadState();
-let calcExpression = "0";
-
-function loadState(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{transactions:[],trips:[],goals:[]}}catch{return {transactions:[],trips:[],goals:[]}}}
-function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));renderAll()}
-function money(value){return Number(value||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
-function sum(type){return state.transactions.filter(t=>t.type===type).reduce((a,t)=>a+Number(t.amount),0)}
-function totals(){const income=sum("income"),expense=sum("expense");return {income,expense,balance:income-expense}}
-function toast(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2300)}
-function pageName(key){const names={inicio:"Visão geral",receitas:"Receitas",despesas:"Despesas",financeiro:"Financeiro",imposto:"De Olho no Imposto",viagens:"Orçamento de viagens",cofrinho:"Cofrinho de metas",protecao:"Proteja seu Dinheiro",relatorios:"Relatórios"};return names[key]||"FinanPro"}
-function showPage(key){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById("page-"+key)?.classList.add("active");document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===key));document.getElementById("pageTitle").textContent=pageName(key);document.querySelector(".sidebar").classList.remove("open");}
-function transactionRow(t){const isIncome=t.type==="income";return `<div class="transaction-row"><div class="tx-icon">${escapeHTML((t.category||"✨").split(" ")[0])}</div><div class="tx-info"><b>${escapeHTML(t.description)}</b><small>${escapeHTML(t.category)} · ${formatDate(t.date)}</small></div><span class="tx-value ${isIncome?"positive":"negative"}">${isIncome?"+":"−"} ${money(t.amount)}</span><button class="text-button delete-tx" data-id="${t.id}" aria-label="Excluir movimentação">✕</button></div>`}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function formatDate(d){if(!d)return "";const [y,m,day]=d.split("-");return `${day}/${m}/${y}`}
-function renderTransactions(){const {income,expense,balance}=totals();document.getElementById("balanceValue").textContent=money(balance);document.getElementById("incomeValue").textContent=money(income);document.getElementById("expenseValue").textContent=money(expense);document.getElementById("finIncome").textContent=money(income);document.getElementById("finExpense").textContent=money(expense);document.getElementById("finBalance").textContent=money(balance);document.getElementById("incomeTotal").textContent=money(income);document.getElementById("expenseTotal").textContent=money(expense);
- const sorted=[...state.transactions].sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.created-a.created);const recent=sorted.slice(0,5).map(transactionRow).join("")||'<div class="empty">Ainda não há movimentações.</div>';document.getElementById("recentTransactions").innerHTML=recent;document.getElementById("allTransactions").innerHTML=sorted.map(transactionRow).join("")||'<div class="empty">Nenhuma movimentação registrada.</div>';document.getElementById("incomeList").innerHTML=sorted.filter(t=>t.type==="income").map(transactionRow).join("")||'<div class="empty">Nenhuma receita registrada.</div>';document.getElementById("expenseList").innerHTML=sorted.filter(t=>t.type==="expense").map(transactionRow).join("")||'<div class="empty">Nenhuma despesa registrada.</div>';
- document.getElementById("reportIncome").textContent=money(income);document.getElementById("reportExpense").textContent=money(expense);const max=Math.max(income,expense,1);document.getElementById("incomeBar").style.width=(income/max*100)+"%";document.getElementById("expenseBar").style.width=(expense/max*100)+"%";
-}
-function renderTrips(){document.getElementById("tripList").innerHTML=state.trips.map(t=>`<article class="tile"><h3>✈️ ${escapeHTML(t.name)}</h3><div class="tile-meta"><span>Orçamento</span><b>${money(t.budget)}</b></div><div class="tile-meta"><span>Data</span><b>${formatDate(t.date)||"Não definida"}</b></div><p class="muted small">Gasto registrado: ${money(t.spent||0)}</p><div class="progress"><span style="width:${Math.min(100,(t.spent||0)/t.budget*100)}%"></span></div><div class="tile-meta"><span>Disponível</span><b>${money(t.budget-(t.spent||0))}</b></div></article>`).join("")||""}
-function renderGoals(){document.getElementById("goalList").innerHTML=state.goals.map(g=>{const pct=Math.min(100,g.saved/g.target*100);return `<article class="tile"><h3>🐷 ${escapeHTML(g.name)}</h3><div class="tile-meta"><span>Guardado</span><b>${money(g.saved)}</b></div><div class="progress"><span style="width:${pct}%"></span></div><div class="tile-meta"><span>Meta: ${money(g.target)}</span><b>${pct.toFixed(0)}%</b></div><form class="deposit-form" data-id="${g.id}" style="display:flex;gap:8px;margin-top:15px"><input name="deposit" type="number" min="0.01" step="0.01" placeholder="Adicionar R$" required style="min-width:0;width:100%;background:#0d0d10;color:white;border:1px solid #34343a;border-radius:8px;padding:9px"><button class="button outline" type="submit">Guardar</button></form></article>`}).join("")||""}
-function renderAll(){renderTransactions();renderTrips();renderGoals()}
-function addTransaction(form,type){const data=new FormData(form);const amount=Number(data.get("amount"));if(!Number.isFinite(amount)||amount<=0){toast("Informe um valor válido.");return}state.transactions.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),type,description:data.get("description").trim(),amount,category:data.get("category"),date:data.get("date")||today,created:Date.now()});save();form.reset();form.querySelector('[name="date"]').value=today;toast(type==="income"?"Receita adicionada!":"Despesa adicionada!")}
-document.getElementById("incomeForm").addEventListener("submit",e=>{e.preventDefault();addTransaction(e.currentTarget,"income")});
-document.getElementById("expenseForm").addEventListener("submit",e=>{e.preventDefault();addTransaction(e.currentTarget,"expense")});
-document.getElementById("tripForm").addEventListener("submit",e=>{e.preventDefault();const d=new FormData(e.currentTarget);state.trips.push({id:Date.now(),name:d.get("name").trim(),budget:Number(d.get("budget")),date:d.get("date"),spent:0});save();e.currentTarget.reset();toast("Viagem criada!")});
-document.getElementById("goalForm").addEventListener("submit",e=>{e.preventDefault();const d=new FormData(e.currentTarget);state.goals.push({id:Date.now(),name:d.get("name").trim(),target:Number(d.get("target")),saved:Number(d.get("saved")||0)});save();e.currentTarget.reset();toast("Meta criada!")});
-document.addEventListener("submit",e=>{if(e.target.matches(".deposit-form")){e.preventDefault();const g=state.goals.find(x=>String(x.id)===e.target.dataset.id);const amount=Number(new FormData(e.target).get("deposit"));if(g&&amount>0){g.saved+=amount;save();toast("Depósito registrado!");}}});
-document.addEventListener("click",e=>{const nav=e.target.closest("[data-page]");if(nav){showPage(nav.dataset.page);return}const action=e.target.closest("[data-action]");if(action&&action.dataset.action==="new-expense"){showPage("despesas");return}const del=e.target.closest(".delete-tx");if(del){state.transactions=state.transactions.filter(t=>t.id!==del.dataset.id);save();toast("Movimentação excluída.")}});
-document.getElementById("navigation").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});
-document.getElementById("mobileMenu").addEventListener("click",()=>document.querySelector(".sidebar").classList.toggle("open"));
-document.getElementById("taxForm").addEventListener("submit",e=>{e.preventDefault();const d=new FormData(e.currentTarget);const box=document.getElementById("taxResult");box.classList.remove("hidden");box.innerHTML=`<b>Consulta registrada: ${escapeHTML(d.get("product"))}</b><p>Valor informado: <b>${money(d.get("amount"))}</b></p><p class="muted">Ainda não há cálculo tributário: conecte uma tabela IBPT vigente e a classificação fiscal correta para apresentar um percentual confiável. Não foi aplicada uma taxa genérica.</p>`;});
-document.getElementById("newReminder").addEventListener("click",()=>{const msgs=["Seu dinheiro pode construir seus planos. Preserve-o.","Não arrisque o dinheiro das contas em jogos de cassino.","Se estiver difícil parar, converse com alguém de confiança e procure ajuda.","Uma pausa hoje pode proteger seus objetivos de amanhã."];const el=document.getElementById("reminderText");let next=msgs[Math.floor(Math.random()*msgs.length)];if(next===el.textContent)next=msgs[(msgs.indexOf(next)+1)%msgs.length];el.textContent=next});
-document.querySelectorAll("[data-calc]").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.dataset.calc,display=document.getElementById("calcDisplay");if(key==="clear")calcExpression="0";else if(key==="back")calcExpression=calcExpression.length>1?calcExpression.slice(0,-1):"0";else if(key==="="){try{if(!/^[0-9+\-*/(). ]+$/.test(calcExpression))throw Error();const result=Function('"use strict";return ('+calcExpression+')')();if(!Number.isFinite(result))throw Error();calcExpression=String(Math.round(result*100000000)/100000000)}catch{calcExpression="Erro"}}else calcExpression=calcExpression==="0"||calcExpression==="Erro"?key:calcExpression+key;display.value=calcExpression}));
-document.querySelectorAll('input[type="date"]').forEach(i=>{if(!i.value)i.value=today});
-renderAll();
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const STORE = "finanpro_v2_data";
+  const PROFILE = "finanpro_v2_profile";
+  const today = new Date();
+  const dateISO = (d) => { const x = new Date(d); return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+  const money = (n) => Number(n || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  const read = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {transactions:[],goals:[],trips:[]}; } catch { return {transactions:[],goals:[],trips:[]}; } };
+  let data = read();
+  let profile = (() => { try { return JSON.parse(localStorage.getItem(PROFILE)) || {}; } catch { return {}; } })();
+  const save = () => localStorage.setItem(STORE, JSON.stringify(data));
+  const monthKey = dateISO(today).slice(0,7);
+  const isThisMonth = (item) => (item.date || "").slice(0,7) === monthKey;
+  const totals = (items=data.transactions) => items.reduce((a,t)=>{ if(t.type==="income") a.income+=Number(t.amount); else a.expense+=Number(t.amount); return a; },{income:0,expense:0});
+  const toast = (message) => { const el=$("toast"); el.textContent=message; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2400); };
+  const escapeHTML = (s) => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function render(){
+    const all=totals(), month=totals(data.transactions.filter(isThisMonth)), balance=all.income-all.expense;
+    $("balanceValue").textContent=money(balance); $("incomeValue").textContent=money(month.income); $("expenseValue").textContent=money(month.expense);
+    $("transactionsBalance").textContent=money(balance); $("transactionsIncome").textContent=money(month.income); $("transactionsExpense").textContent=money(month.expense);
+    $("reportIncome").textContent=money(month.income); $("reportExpense").textContent=money(month.expense); $("reportBalance").textContent=money(month.income-month.expense);
+    $("monthLabel").textContent=today.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+    const max=Math.max(month.income,month.expense,1);
+    $("incomeBar").style.height=Math.max(5,month.income/max*120)+"px"; $("expenseBar").style.height=Math.max(5,month.expense/max*120)+"px";
+    renderTransactions(); renderGoals(); renderTrips(); renderReport();
+    const name=profile.name || ""; $("welcomeTitle").textContent=name?`Olá, ${name}! Que bom ter você aqui.`:"Olá! Que bom ter você aqui.";
+    $("profileButton").textContent=name?name.charAt(0).toUpperCase():"U";
+  }
+  function transactionHTML(t){
+    const sign=t.type==="income"?"+":"−", cls=t.type, symbol=t.type==="income"?"↗":"↘";
+    return `<div class="transaction-item"><div class="transaction-left"><span class="transaction-icon">${symbol}</span><div><div class="transaction-name">${escapeHTML(t.description)}</div><div class="transaction-meta">${escapeHTML(t.category)} • ${new Date(t.date+"T12:00:00").toLocaleDateString("pt-BR")}</div></div></div><div><span class="transaction-value ${cls}">${sign} ${money(t.amount)}</span><button class="delete-button" data-delete-transaction="${t.id}" aria-label="Excluir movimentação">×</button></div></div>`;
+  }
+  function renderTransactions(){
+    const sorted=[...data.transactions].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+    const recent=sorted.slice(0,5);
+    $("recentTransactions").innerHTML=recent.length?recent.map(transactionHTML).join(""):'<div class="empty-state">Nenhuma movimentação registrada. Adicione sua primeira receita ou despesa.</div>';
+    const filter=$("transactionFilter").value;
+    const filtered=filter==="all"?sorted:sorted.filter(t=>t.type===filter);
+    $("allTransactions").innerHTML=filtered.length?filtered.map(transactionHTML).join(""):'<div class="empty-state">Nenhuma movimentação encontrada.</div>';
+  }
+  function renderGoals(){
+    $("goalsList").innerHTML=data.goals.length?data.goals.map(g=>{const pct=Math.min(100,g.saved/g.target*100);return `<article class="goal-card"><h3>◉ ${escapeHTML(g.name)}</h3><p>${money(g.saved)} guardados de ${money(g.target)}</p><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div class="goal-footer"><span>${pct.toFixed(0)}% concluído</span><span>Faltam ${money(Math.max(0,g.target-g.saved))}</span></div><button class="button button-outline" data-deposit="${g.id}">＋ Depositar</button></article>`}).join(""):'<div class="empty-state">Você ainda não criou uma meta. Toque em “Nova meta” para começar.</div>';
+  }
+  function renderTrips(){
+    $("tripsList").innerHTML=data.trips.length?data.trips.map(t=>`<article class="goal-card"><h3>✈ ${escapeHTML(t.name)}</h3><p>Orçamento planejado: ${money(t.budget)}</p><div class="notice">Planejamento criado. Registre seus gastos na área de movimentações usando a categoria Viagem.</div></article>`).join(""):'<div class="empty-state">Nenhuma viagem planejada. Crie uma viagem para organizar seu orçamento.</div>';
+  }
+  function renderReport(){
+    const expenses=data.transactions.filter(t=>t.type==="expense"&&isThisMonth(t));
+    const groups={}; expenses.forEach(t=>groups[t.category]=(groups[t.category]||0)+Number(t.amount));
+    const entries=Object.entries(groups).sort((a,b)=>b[1]-a[1]); const max=entries[0]?.[1]||1;
+    $("reportCategories").innerHTML=entries.length?entries.map(([name,value])=>`<div class="category-row"><span>${escapeHTML(name)}</span><div class="category-track"><div class="category-fill" style="width:${value/max*100}%"></div></div><b>${money(value)}</b></div>`).join(""):'<div class="empty-state">Registre despesas neste mês para visualizar a distribuição por categoria.</div>';
+  }
+  function showPage(page){
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active-page"));
+    const target=$("page-"+page); if(target) target.classList.add("active-page");
+    document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+    const active=document.querySelector(`.nav-link[data-page="${page}"]`);
+    $("pageTitle").textContent=active?active.textContent.trim():({dashboard:"Visão geral",transactions:"Receitas e despesas",savings:"Meu cofrinho",trips:"Viagens",reports:"Relatórios",tax:"De Olho no Imposto",protect:"Proteja seu dinheiro"}[page]||"FinanPro");
+    $("sidebar").classList.remove("open"); window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function openTransaction(type){
+    $("transactionType").value=type; $("transactionModalTitle").textContent=type==="income"?"Adicionar receita":"Adicionar despesa";
+    $("transactionDescription").value=""; $("transactionAmount").value=""; $("transactionDate").value=dateISO(new Date());
+    $("transactionCategory").value=type==="income"?"Salário":"Alimentação";
+    $("transactionDialog").showModal();
+  }
+  document.addEventListener("click",e=>{
+    const page=e.target.closest("[data-page]"); if(page){showPage(page.dataset.page);return;}
+    const open=e.target.closest("[data-open-transaction]"); if(open){openTransaction(open.dataset.openTransaction);return;}
+    const del=e.target.closest("[data-delete-transaction]"); if(del){data.transactions=data.transactions.filter(t=>t.id!==Number(del.dataset.deleteTransaction));save();render();toast("Movimentação excluída.");return;}
+    const dep=e.target.closest("[data-deposit]"); if(dep){$("depositGoalId").value=dep.dataset.deposit;$("depositAmount").value="";$("depositDialog").showModal();}
+  });
+  $("transactionFilter").addEventListener("change",renderTransactions);
+  $("transactionForm").addEventListener("submit",e=>{e.preventDefault();const amount=Number($("transactionAmount").value);if(!amount||amount<=0)return;data.transactions.push({id:Date.now(),type:$("transactionType").value,description:$("transactionDescription").value.trim(),amount,category:$("transactionCategory").value,date:$("transactionDate").value});save();$("transactionDialog").close();render();toast("Movimentação salva com sucesso!");});
+  $("newGoalButton").addEventListener("click",()=>$("goalDialog").showModal());
+  $("goalForm").addEventListener("submit",e=>{e.preventDefault();data.goals.push({id:Date.now(),name:$("goalName").value.trim(),target:Number($("goalTarget").value),saved:0});save();$("goalDialog").close();$("goalForm").reset();render();toast("Meta criada!");});
+  $("depositForm").addEventListener("submit",e=>{e.preventDefault();const goal=data.goals.find(g=>g.id===Number($("depositGoalId").value));const amount=Number($("depositAmount").value);if(!goal||amount<=0)return;goal.saved+=amount;save();$("depositDialog").close();render();toast("Depósito registrado!");});
+  $("newTripButton").addEventListener("click",()=>$("tripDialog").showModal());
+  $("tripForm").addEventListener("submit",e=>{e.preventDefault();data.trips.push({id:Date.now(),name:$("tripName").value.trim(),budget:Number($("tripBudget").value)});save();$("tripDialog").close();$("tripForm").reset();render();toast("Viagem planejada!");});
+  $("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+  $("profileButton").addEventListener("click",()=>{const name=prompt("Como podemos chamar você?",profile.name||"");if(name!==null){profile.name=name.trim().slice(0,40);localStorage.setItem(PROFILE,JSON.stringify(profile));render();toast("Perfil atualizado.");}});
+  $("todayLabel").textContent=today.toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"});
+  $("yearLabel").textContent=today.getFullYear();
+  render();
+  if(!profile.welcomed){$("welcomeDialog").showModal();}
+  $("welcomeForm").addEventListener("submit",e=>{e.preventDefault();const name=$("welcomeName").value.trim();if(name)profile.name=name;profile.welcomed=true;localStorage.setItem(PROFILE,JSON.stringify(profile));$("welcomeDialog").close();render();toast("Bem-vindo(a) ao FinanPro!");});
+})();
