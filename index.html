@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0d">
+  <title>FinanPro — Sua vida financeira</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="FinanPro início">
+        <span class="brand-mark">F</span><span>FINAN<span class="gold">PRO</span></span>
+      </a>
+      <p class="side-label">MENU PRINCIPAL</p>
+      <nav id="navigation" class="navigation">
+        <button class="nav-item active" data-page="inicio">⌂ <span>Início</span></button>
+        <button class="nav-item" data-page="receitas">↙ <span>Receitas</span></button>
+        <button class="nav-item" data-page="despesas">↗ <span>Despesas</span></button>
+        <button class="nav-item" data-page="financeiro">▦ <span>Financeiro</span></button>
+        <button class="nav-item" data-page="imposto">▤ <span>De Olho no Imposto</span></button>
+        <button class="nav-item" data-page="viagens">✈ <span>Viagens</span></button>
+        <button class="nav-item" data-page="cofrinho">♧ <span>Cofrinho</span></button>
+        <button class="nav-item" data-page="protecao">♡ <span>Proteja seu Dinheiro</span></button>
+        <button class="nav-item" data-page="relatorios">▥ <span>Relatórios</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-chip"><span class="avatar">U</span><div><b>Minha conta</b><small>Modo demonstração</small></div></div>
+        <small class="muted">FinanPro • versão inicial</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="mobileMenu" class="mobile-menu" aria-label="Abrir menu">☰</button>
+        <div><span class="eyebrow">CONTROLE FINANCEIRO</span><h1 id="pageTitle">Visão geral</h1></div>
+        <div class="top-actions"><span class="status-dot"></span><span class="muted">Seus dados neste aparelho</span></div>
+      </header>
+
+      <section id="page-inicio" class="page active">
+        <div class="welcome-row"><div><p class="muted">Bem-vindo ao seu painel</p><h2>Seu dinheiro, <span class="gold">sob controle.</span></h2></div><button class="button primary" data-action="new-expense">＋ Nova movimentação</button></div>
+        <div class="summary-grid">
+          <article class="card balance-card"><span class="card-label">SALDO ATUAL</span><strong id="balanceValue">R$ 0,00</strong><span class="card-foot">Receitas menos despesas</span><div class="balance-orb"></div></article>
+          <article class="card metric"><span class="metric-icon green">↙</span><span class="card-label">TOTAL DE RECEITAS</span><strong id="incomeValue">R$ 0,00</strong><small class="muted">Entradas registradas</small></article>
+          <article class="card metric"><span class="metric-icon red">↗</span><span class="card-label">TOTAL DE DESPESAS</span><strong id="expenseValue">R$ 0,00</strong><small class="muted">Saídas registradas</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="card"><div class="section-head"><div><span class="eyebrow">ACOMPANHAMENTO</span><h3>Movimentações recentes</h3></div><button class="text-button" data-page="financeiro">Ver todas →</button></div><div id="recentTransactions" class="transaction-list"><div class="empty">Ainda não há movimentações. Adicione sua primeira entrada ou saída.</div></div></article>
+          <article class="card insight-card"><span class="eyebrow">DICA FINANCEIRA</span><div class="insight-icon">✦</div><h3>Pequenos passos, grandes metas.</h3><p>Registre suas movimentações e acompanhe para onde seu dinheiro está indo.</p><button class="button outline" data-page="cofrinho">Criar uma meta</button></article>
+        </div>
+      </section>
+
+      <section id="page-receitas" class="page">
+        <div class="page-intro"><div><span class="eyebrow">DINHEIRO QUE ENTRA</span><h2>Receitas</h2><p>Registre salários, vendas, serviços e outras entradas.</p></div></div>
+        <article class="card form-card"><h3>Adicionar receita</h3><form id="incomeForm" class="entry-form">
+          <label>Descrição<input name="description" placeholder="Ex.: Salário de dezembro" required maxlength="80"></label>
+          <label>Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></label>
+          <label>Categoria<select name="category"><option>💼 Salário</option><option>💰 Renda extra</option><option>🛍️ Vendas</option><option>🧰 Serviços</option><option>🏠 Aluguel recebido</option><option>🎁 Presentes</option><option>📈 Rendimentos</option><option>✨ Outros</option></select></label>
+          <label>Data<input name="date" type="date" required></label>
+          <button class="button primary" type="submit">＋ Salvar receita</button>
+        </form></article>
+        <article class="card"><div class="section-head"><h3>Histórico de receitas</h3><strong id="incomeTotal" class="gold">R$ 0,00</strong></div><div id="incomeList" class="transaction-list"></div></article>
+      </section>
+
+      <section id="page-despesas" class="page">
+        <div class="page-intro"><div><span class="eyebrow">DINHEIRO QUE SAI</span><h2>Despesas</h2><p>Organize suas compras, contas e gastos do dia a dia.</p></div></div>
+        <article class="card form-card"><h3>Adicionar despesa</h3><form id="expenseForm" class="entry-form">
+          <label>Descrição<input name="description" placeholder="Ex.: Compra no mercado" required maxlength="80"></label>
+          <label>Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></label>
+          <label>Categoria<select name="category"><option>🛒 Alimentação</option><option>🏠 Moradia</option><option>🚗 Transporte</option><option>💡 Contas</option><option>💊 Saúde</option><option>🎓 Educação</option><option>🎮 Lazer</option><option>📱 Eletrônicos</option><option>✈️ Viagens</option><option>🧾 Impostos e taxas</option><option>✨ Outros</option></select></label>
+          <label>Data<input name="date" type="date" required></label>
+          <button class="button primary" type="submit">＋ Salvar despesa</button>
+        </form></article>
+        <article class="card"><div class="section-head"><h3>Histórico de despesas</h3><strong id="expenseTotal" class="gold">R$ 0,00</strong></div><div id="expenseList" class="transaction-list"></div></article>
+      </section>
+
+      <section id="page-financeiro" class="page">
+        <div class="page-intro"><div><span class="eyebrow">CENTRAL FINANCEIRA</span><h2>Financeiro</h2><p>Entradas, saídas, saldo e calculadora em um só lugar.</p></div></div>
+        <div class="summary-grid compact"><article class="card metric"><span class="card-label">RECEITAS</span><strong id="finIncome">R$ 0,00</strong></article><article class="card metric"><span class="card-label">DESPESAS</span><strong id="finExpense">R$ 0,00</strong></article><article class="card metric"><span class="card-label">SALDO</span><strong id="finBalance">R$ 0,00</strong></article></div>
+        <article class="card"><div class="section-head"><h3>Calculadora financeira</h3><span class="eyebrow">CÁLCULO RÁPIDO</span></div><div class="calculator"><input id="calcDisplay" value="0" aria-label="Visor da calculadora" readonly><div class="calc-keys"><button data-calc="clear">C</button><button data-calc="(">(</button><button data-calc=")">)</button><button class="operator" data-calc="/">÷</button><button data-calc="7">7</button><button data-calc="8">8</button><button data-calc="9">9</button><button class="operator" data-calc="*">×</button><button data-calc="4">4</button><button data-calc="5">5</button><button data-calc="6">6</button><button class="operator" data-calc="-">−</button><button data-calc="1">1</button><button data-calc="2">2</button><button data-calc="3">3</button><button class="operator" data-calc="+">+</button><button data-calc="0">0</button><button data-calc=".">.</button><button data-calc="back">⌫</button><button class="equals" data-calc="=">=</button></div></div></article>
+        <article class="card"><h3>Todas as movimentações</h3><div id="allTransactions" class="transaction-list"></div></article>
+      </section>
+
+      <section id="page-imposto" class="page">
+        <div class="page-intro"><div><span class="eyebrow">CONSCIÊNCIA TRIBUTÁRIA</span><h2>De Olho no Imposto</h2><p>Veja uma estimativa de tributos embutidos em compras, usando referência nacional quando houver dados adequados.</p></div></div>
+        <article class="card tax-note"><span class="tax-symbol">▤</span><div><b>Transparência antes do número</b><p>O valor exato depende da classificação fiscal e da tabela IBPT vigente. Esta versão não inventa alíquotas nem apresenta estimativas sem uma referência válida.</p></div></article>
+        <article class="card form-card"><h3>Analisar uma compra</h3><form id="taxForm" class="entry-form"><label>O que foi comprado?<input name="product" placeholder="Ex.: celular, pão, combustível" required></label><label>Valor total (R$)<input name="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></label><label>Categoria<select name="category"><option>📱 Eletrônicos</option><option>🛒 Alimentação</option><option>🚗 Transporte</option><option>🏠 Casa</option><option>🧰 Serviços</option><option>✨ Outros</option></select></label><button class="button primary" type="submit">Analisar compra</button></form><div id="taxResult" class="tax-result hidden"></div></article>
+        <p class="muted small">A integração real com a tabela IBPT exige acesso autorizado à tabela/API atualizada e classificação correta do item (por exemplo, NCM ou NBS). A análise acima é apenas um registo de consulta, não um cálculo fiscal.</p>
+      </section>
+
+      <section id="page-viagens" class="page">
+        <div class="page-intro"><div><span class="eyebrow">PLANEJE SEM SE PERDER</span><h2>Orçamento de viagens</h2><p>Crie uma viagem e acompanhe o orçamento e os gastos.</p></div></div>
+        <article class="card form-card"><h3>Nova viagem</h3><form id="tripForm" class="entry-form"><label>Nome da viagem<input name="name" placeholder="Ex.: Férias de janeiro" required></label><label>Orçamento (R$)<input name="budget" type="number" min="0.01" step="0.01" required></label><label>Data prevista<input name="date" type="date"></label><button class="button primary" type="submit">＋ Criar viagem</button></form></article>
+        <div id="tripList" class="tile-grid"></div>
+      </section>
+
+      <section id="page-cofrinho" class="page">
+        <div class="page-intro"><div><span class="eyebrow">SEU FUTURO COMEÇA AQUI</span><h2>Cofrinho de metas</h2><p>Defina um objetivo, guarde dinheiro e acompanhe seu progresso.</p></div></div>
+        <article class="card form-card"><h3>Criar meta</h3><form id="goalForm" class="entry-form"><label>Nome da meta<input name="name" placeholder="Ex.: Reserva de emergência" required></label><label>Valor desejado (R$)<input name="target" type="number" min="0.01" step="0.01" required></label><label>Valor inicial (R$)<input name="saved" type="number" min="0" step="0.01" value="0"></label><button class="button primary" type="submit">＋ Criar cofrinho</button></form></article>
+        <div id="goalList" class="tile-grid"></div>
+      </section>
+
+      <section id="page-protecao" class="page">
+        <div class="page-intro"><div><span class="eyebrow">CUIDE DO SEU DINHEIRO</span><h2>Proteja seu Dinheiro</h2><p>Lembretes para manter suas metas em primeiro lugar.</p></div></div>
+        <article class="card protection-card"><div class="shield">♡</div><span class="eyebrow">LEMBRETE FINANCEIRO</span><h2>Não aposte o dinheiro que protege sua vida.</h2><p>Jogos de cassino podem causar perdas financeiras e dificultar o cumprimento das suas metas. Não jogar é uma escolha válida. Se sentir que está perdendo o controle, procure apoio de alguém de confiança e ajuda especializada.</p><button id="newReminder" class="button outline">Mostrar outro lembrete</button><p id="reminderText" class="reminder-text">Seu dinheiro pode construir seus planos. Preserve-o.</p></article>
+      </section>
+
+      <section id="page-relatorios" class="page">
+        <div class="page-intro"><div><span class="eyebrow">VISÃO DOS SEUS NÚMEROS</span><h2>Relatórios</h2><p>Resumo atualizado conforme suas movimentações.</p></div></div>
+        <article class="card"><h3>Receitas x despesas</h3><div class="bar-chart"><div><span>Receitas</span><div class="bar-track"><div id="incomeBar" class="bar income-bar"></div></div><b id="reportIncome">R$ 0,00</b></div><div><span>Despesas</span><div class="bar-track"><div id="expenseBar" class="bar expense-bar"></div></div><b id="reportExpense">R$ 0,00</b></div></div></article>
+      </section>
+
+      <footer class="footer">FINANPRO <span>•</span> Organize hoje. Conquiste amanhã.</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
